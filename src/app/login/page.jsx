@@ -42,9 +42,8 @@ export default function LoginPage() {
       const { token, user } = response.data;
       const role = user.role;
 
-      sessionStorage.setItem("Token: ", token);
-
-      sessionStorage.setItem("user",JSON.stringify(user));
+      sessionStorage.setItem("token", token);
+      sessionStorage.setItem("user", JSON.stringify(user));
 
       console.log("Role: ", role);
 
@@ -55,7 +54,7 @@ export default function LoginPage() {
       // } else if (role === "ROAD_REPORTER") {
       //   router.push("/dashboard/reporter");
       // } else {
-        router.push("/dashboard");
+      router.push("/dashboard");
       // }
     } catch {
       messageApi.error("Something went wrong. Please try again.");

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 
-import {useRouter} from "next/navigation";
+import { useRouter } from "next/navigation";
 
 import {
   Layout,
@@ -13,6 +13,12 @@ import {
   Card,
   Statistic,
   Table,
+  Form,
+  Input,
+  Select,
+  Upload,
+  message,
+  Option,
 } from "antd";
 import {
   DashboardOutlined,
@@ -32,6 +38,8 @@ const { Header, Sider, Content, Footer } = Layout;
 
 export default function DashboardPage() {
   const [user, setUser] = useState(null);
+
+  const [isFormReportOpen, setIsFormReportOpen] = useState(false);
 
   const router = useRouter();
   const recentUsers = [
@@ -90,6 +98,9 @@ export default function DashboardPage() {
   }, []);
 
   const role = user?.role;
+
+  console.log("Logged-in user:", user);
+  console.log("Logged-in role:", role);
 
   const menuItems = [
     {
@@ -207,16 +218,16 @@ export default function DashboardPage() {
       type: "group",
       label: "ACCOUNT",
       children: visibleMenuItems.filter((item) =>
-        ["notification", "profile", "setting", "help"].includes(item.key),
+        ["notifications", "profile", "settings", "help"].includes(item.key),
       ),
     },
   ].filter((group) => group.children.length > 0);
 
-  const handleLogout=()=>{
+  const handleLogout = () => {
     sessionStorage.removeItem("token");
     sessionStorage.removeItem("user");
     router.push("/");
-  }
+  };
   return (
     <Layout className="min-h-screen">
       <Header className="!fixed !inset-x-0 !top-0 !z-50 !flex !h-16 !items-center !justify-between !bg-white !px-4 !shadow-sm md:!px-6">
@@ -273,51 +284,171 @@ export default function DashboardPage() {
 
         <Layout className="!ml-0 md:!ml-[250px]">
           <Content className="min-h-[calc(100vh-128px)] bg-slate-50 p-4 md:p-6">
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              <Card className="h-full rounded-xl shadow-sm">
-                <Statistic
-                  title="Total Users"
-                  value={0}
-                  prefix={<TeamOutlined />}
-                />
-              </Card>
+            {role === "ADMIN" ? (
+              <div>
+                <h1 className="mb-6 text-2xl font-bold text-slate-900">
+                  Admin Dashboard
+                </h1>
 
-              <Card className="h-full rounded-xl shadow-sm">
-                <Statistic
-                  title="Total Reporters"
-                  value={0}
-                  prefix={<UserOutlined />}
-                />
-              </Card>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                  {/* Keep your four Statistic cards here */}
+                </div>
 
-              <Card className="h-full rounded-xl shadow-sm">
-                <Statistic
-                  title="Subscribed Users"
-                  value={0}
-                  prefix={<StarOutlined />}
-                />
-              </Card>
+                <Card
+                  title="Recently Registered Users"
+                  className="mt-6 rounded-xl shadow-sm"
+                >
+                  <Table
+                    columns={columns}
+                    dataSource={recentUsers}
+                    pagination={{ pageSize: 5 }}
+                    scroll={{ x: "max-content" }}
+                  />
+                </Card>
+              </div>
+            ) : role === "ROAD_REPORTER" ? (
+              <div>
+                <h1 className="mb-6 text-2xl font-bold">
+                  Road Reporter Dashboard
+                </h1>
 
-              <Card className="h-full rounded-xl shadow-sm">
-                <Statistic
-                  title="Total Road Reports"
-                  value={0}
-                  prefix={<FileTextOutlined />}
-                />
-              </Card>
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  <Card className="rounded-xl shadow-sm">
+                    <Statistic title="My Reports" value={0} />
+                  </Card>
 
-              <Card
-                title="Recently Registered Users"
-                className="mt-6 rounded-xl shadow-sm"
-              >
-                <Table
-                  columns={columns}
-                  dataSource={recentUsers}
-                  pagination={{ pageSize: 5 }}
-                  scroll={{ x: "max-content" }}
-                />
-              </Card>
-            </div>
+                  <Card className="rounded-xl shadow-sm">
+                    <Statistic title="Pending Verification" value={0} />
+                  </Card>
+
+                  <Card className="rounded-xl shadow-sm">
+                    <Statistic title="Approved Reports" value={0} />
+                  </Card>
+                </div>
+
+                <div className="mt-6">
+                  <Button
+                    type="primary"
+                    icon={<FileTextOutlined />}
+                    size="large"
+                    onClick={() => setIsFormReportOpen(true)}
+                  >
+                    Submit Road Report
+                  </Button>
+                </div>
+
+                {isFormReportOpen && (
+                  <Card title="Submit New Road Report" className="mt-6">
+                    <Form
+                      layout="vertical"
+                      onFinish={(values) => {
+                        console.log("Report Form Data: ", values);
+                      }}
+                    >
+
+                      <Form.Item
+                      label="Road Name"
+                      name="roadName"
+                      rules={[
+                        {
+                          required:"true",
+                          message:"Please Enter the Road Name"
+                        },
+                      ]}>
+                        <Input placeholder="Example: Main Road, Biratnagar"/>
+                      </Form.Item>
+                      <Form.Item
+                        label="Road Location"
+                        name="location"
+                        rules={[
+                          {
+                            required: "true",
+                            message: "Please ENter the Road Location",
+                          },
+                        ]}
+                      >
+                        <Input placeholder="Example Traffic Chowk , Biratnagar" />
+                      </Form.Item>
+
+                      <Form.Item
+                        label="Issue Type"
+                        name="issueType"
+                        rules={[
+                          {
+                            required: "True",
+                            message: "Please Select the Issue Type",
+                          },
+                        ]}
+                      >
+                        <Select placeholder="Select Road Issue Type">
+                          <Select.Option value="POTHOLES">
+                            Potholes
+                          </Select.Option>
+                          <Select.Option value="ROAD_BLOCKAGE">
+                            Road Blockage
+                          </Select.Option>
+                          <Select.Option value="FLOODING">
+                            Flooding
+                          </Select.Option>
+                          <Select.Option value="ROAD_DAMAGE">
+                            Road Damage
+                          </Select.Option>
+                          <Select.Option value="TRAFFIC_RESTRICTION">
+                            Traffic Restriction
+                          </Select.Option>
+                          <Select.Option value="LANDSLIDE">
+                            Landslide
+                          </Select.Option>
+                          <Select.Option value="ACCIDENT">
+                            Accident
+                          </Select.Option>
+                        </Select>
+                      </Form.Item>
+
+                      <Form.Item
+                        label="Description"
+                        name="description"
+                        rules={[
+                          {
+                            required: "true",
+                            message: "Please Desccribe the road Issue",
+                          },
+                        ]}
+                      >
+                        <Input.TextArea
+                          rows={4}
+                          placeholder="Describe the road condition ......"
+                        />
+                      </Form.Item>
+
+                      <Form.Item label="Road Photo (optional)" name="photo">
+                        <Upload
+                          listType="picture"
+                          maxCount={1}
+                          beforeUpload={() => false}
+                        >
+                          <Button icon={<FileTextOutlined />}>
+                            Upload Road Photo
+                          </Button>
+                        </Upload>
+                      </Form.Item>
+                      <Form.Item>
+                        <Button type="primary" htmlType="submit" block>
+                          Submit
+                        </Button>
+                      </Form.Item>
+                    </Form>
+                  </Card>
+                )}
+              </div>
+            ) : role ? (
+              <h1 className="text-2xl font-bold">
+                {role === "USER" && "User Dashboard"}
+                {role === "VERIFIER" && "Verifier Dashboard"}
+              </h1>
+            ) : (
+              <p>Loading dashboard...</p>
+            )}
           </Content>
 
           <Footer className="!bg-white !text-center !text-slate-500">

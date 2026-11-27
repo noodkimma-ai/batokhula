@@ -44,6 +44,7 @@ export default function RegisterPage() {
         name: values.name,
         email: values.email,
         password: values.password,
+        role: values.role,
       });
 
       messageApi.success("Registration successfully!");
@@ -204,7 +205,7 @@ export default function RegisterPage() {
                 rules={[{ required: true, message: "Please select a role." }]}
                 extra="Verifier access requires approval."
               >
-                <Select
+                {/* <Select
                   options={[
                     { value: "ADMIN", label: "ADMIN" },
                     { value: "USER", label: "Road User" },
@@ -216,6 +217,13 @@ export default function RegisterPage() {
                       value: "VERIFIER",
                       label: "Road Verifier — Approval Required",
                     },
+                  ]}
+                /> */}
+
+                <Select
+                  options={[
+                    { value: "USER", label: "Road User" },
+                    { value: "ROAD_REPORTER", label: "Road Reporter" },
                   ]}
                 />
               </Form.Item>
