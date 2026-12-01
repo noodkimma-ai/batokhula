@@ -34,12 +34,18 @@ import {
   BarChartOutlined,
 } from "@ant-design/icons";
 
+import { submitRoadReport, getMyReports } from "../lib/api";
+
 const { Header, Sider, Content, Footer } = Layout;
 
 export default function DashboardPage() {
   const [user, setUser] = useState(null);
 
   const [isFormReportOpen, setIsFormReportOpen] = useState(false);
+
+  const [ myReports, setMyReports] = useState([]);
+
+  const [form] = Form.useForm();
 
   const router = useRouter();
   const recentUsers = [
@@ -95,6 +101,23 @@ export default function DashboardPage() {
     if (savedUser) {
       setUser(JSON.parse(savedUser));
     }
+  }, [user]);
+
+  useEffect(() =>{
+    if(user?.role === "ROAD_REPORTER"){
+    const fetchMyReports = async()=>{
+      try{
+      const result = await getMyReports();
+      setMyReports(result.reports); 
+      }catch(error){
+        console.log("Fetch My reports Error", error);
+      }
+
+      
+
+    };
+    fetchMyReports();
+  }
   }, []);
 
   const role = user?.role;
@@ -340,9 +363,20 @@ export default function DashboardPage() {
                 {isFormReportOpen && (
                   <Card title="Submit New Road Report" className="mt-6">
                     <Form
+                    form = {form}
                       layout="vertical"
-                      onFinish={(values) => {
-                        console.log("Report Form Data: ", values);
+                      onFinish={async(values) => {
+                        try{
+                        const result = await submitRoadReport(values);
+                        console.log("Form Submitted: ", result);
+
+                        message.success("Road Reports Submitted successfully!");
+                        form.resetFields(); //reset the form fields
+                        setIsFormReportOpen(false);
+                        }catch(error){
+                          console.error("Submit road Report Error", error);
+                          message.error("Failed to submit Road Report");
+                        }
                       }}
                     >
 

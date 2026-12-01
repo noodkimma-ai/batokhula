@@ -19,5 +19,16 @@ api.interceptors.request.use((config) => {
 },
 (error)=>Promise.reject(error)
 );
-export default api;
+
+export const submitRoadReport = async(reportData) =>{
+   const response = await api.post("/road-reports", reportData);
+
+   return response.data;
+}
+
+export const getMyReports = async() =>{
+  const response = await api.get("/road-reports/my-reports");
+  return response.data;
+}
+export default api ;
 
